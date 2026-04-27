@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عظمة وجلال مصر • Egypt Glory</title>
+    <meta name="description" content="المنصة الرسمية لاستكشاف مصر - 27 محافظة، ذكاء اصطناعي فائق، خرائط تفاعلية">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --bg: #04040e; --bg2: #0c0c1e; --glass: rgba(12,12,34,0.8);
+            --gold: #d4af37; --gold2: #f0d060; --gold3: #b8960f;
+            --red: #c41e3a; --red2: #e74c3c;
+            --w: #f0f0f5; --g: #9a9aad; --g2: #6a6a80;
+            --f: 'Cairo', sans-serif; --f2: 'Playfair Display', serif;
+            --r: 18px; --r2: 28px;
+            --shadow: 0 16px 45px rgba(0,0,0,0.7);
+            --t: 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+        [data-theme="light"] {
+            --bg: #faf8f2; --bg2: #f0ede4; --glass: rgba(255,255,252,0.9);
+            --gold: #9e7d0e; --gold2: #6b5307; --gold3: #c9a830;
+            --red: #a0182e; --red2: #c41e3a;
+            --w: #1a1a28; --g: #5a5a6e; --g2: #7a7a8e;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; font-size:16px; }
+        body { font-family:var(--f); background:var(--bg); color:var(--w); line-height:1.85; overflow-x:hidden; }
+        a { text-decoration:none; color:inherit; } ul { list-style:none; } img { max-width:100%; display:block; }
+        button, input, textarea, select { font-family:var(--f); outline:none; border:none; }
+        .container { max-width:1320px; margin:0 auto; padding:0 24px; }
+        .gold-text { background:linear-gradient(135deg,#c9a830,#f0d060); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .btn { display:inline-flex; align-items:center; gap:12px; padding:15px 32px; border-radius:34px; font-weight:700; cursor:pointer; transition:var(--t); box-shadow:0 4px 16px rgba(0,0,0,0.3); }
+        .btn-gold { background:linear-gradient(135deg,#c9a830,#f0d060); color:#000; }
+        .btn-red { background:var(--red); color:#fff; }
+        .btn-outline { border:2px solid var(--gold); color:var(--gold); background:transparent; }
+        .btn:hover { transform:translateY(-4px); filter:brightness(1.15); }
+        .btn-sm { padding:10px 20px; font-size:0.85rem; }
+        .btn-full { width:100%; justify-content:center; }
+        ::-webkit-scrollbar { width:7px; } ::-webkit-scrollbar-track { background:var(--bg2); } ::-webkit-scrollbar-thumb { background:var(--gold3); border-radius:10px; }
+
+        /* Preloader */
+        #preloader { position:fixed; inset:0; z-index:100000; background:var(--bg); display:flex; align-items:center; justify-content:center; transition:0.7s; }
+        #preloader.hide { opacity:0; visibility:hidden; pointer-events:none; }
+        .preloader-content { text-align:center; max-width:500px; }
+        .loader-spinner { position:relative; width:160px; height:160px; margin:0 auto 28px; }
+        .spinner-ring { position:absolute; border-radius:50%; border:5px solid transparent; }
+        .ring1 { inset:0; border-top-color:var(--gold); animation:spin1 0.9s linear infinite; }
+        .ring2 { inset:14px; border-bottom-color:var(--gold2); animation:spin1 0.6s linear infinite reverse; }
+        .ring3 { inset:28px; border-left-color:var(--red); animation:spin1 1.1s linear infinite; }
+        .spinner-img { position:absolute; inset:16px; border-radius:50%; overflow:hidden; }
+        .spinner-img img { width:100%; height:100%; object-fit:cover; }
+        @keyframes spin1 { to { transform:rotate(360deg); } }
+        .loader-title { font-family:var(--f2); font-size:2.8rem; margin:14px 0; letter-spacing:2px; }
+        .loader-subtitle { color:var(--g2); font-size:0.78rem; letter-spacing:5px; margin-bottom:20px; }
+        .loader-bar { width:320px; height:5px; background:var(--bg2); border-radius:10px; overflow:hidden; margin:0 auto; }
+        .loader-fill { height:100%; width:0; background:linear-gradient(135deg,var(--gold),var(--gold2)); border-radius:10px; transition:width 0.3s; box-shadow:0 0 12px rgba(212,175,55,0.5); }
+
+        /* Header */
+        #header { position:fixed; top:0; left:0; width:100%; z-index:999; background:var(--glass); backdrop-filter:blur(30px); border-bottom:1px solid rgba(212,175,55,0.06); padding:8px 0; }
+        .header-inner { display:flex; justify-content:space-between; align-items:center; }
+        .logo-link { display:flex; align-items:center; gap:14px; }
+        .logo-img { width:50px; height:50px; border-radius:16px; overflow:hidden; border:2px solid var(--gold); box-shadow:0 0 18px rgba(212,175,55,0.35); }
+        .logo-img img { width:100%; height:100%; object-fit:cover; }
+        .logo-text { font-family:var(--f2); font-size:1.5rem; font-weight:900; letter-spacing:1px; }
+        .nav-menu { display:flex; gap:4px; }
+        .nav-link { display:inline-flex; align-items:center; gap:7px; padding:10px 20px; border-radius:22px; color:var(--w); font-size:0.88rem; font-weight:500; transition:var(--t); }
+        .nav-link:hover, .nav-link.active { background:var(--red); color:#fff; box-shadow:0 4px 15px rgba(196,30,58,0.4); }
+        .menu-toggle { display:none; background:none; color:var(--w); font-size:1.6rem; cursor:pointer; }
+        .theme-btn { position:fixed; top:70px; left:16px; z-index:1001; width:40px; height:40px; border-radius:50%; background:var(--glass); border:1px solid var(--gold); color:var(--gold); cursor:pointer; font-size:1.1rem; display:flex; align-items:center; justify-content:center; transition:var(--t); }
+
+        /* Hero */
+        .hero-section { position:relative; min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; background:radial-gradient(ellipse at 30% 25%,#14142a 0%,#04040e 70%); overflow:hidden; }
+        .hero-content { position:relative; z-index:2; max-width:1050px; }
+        .hero-badge { display:inline-flex; align-items:center; gap:10px; background:rgba(212,175,55,0.07); border:1px solid rgba(212,175,55,0.25); color:var(--gold2); padding:11px 28px; border-radius:30px; margin-bottom:28px; }
+        .pulse-star { animation:pulseDot 2s infinite; }
+        @keyframes pulseDot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        .hero-content h1 { font-family:var(--f2); font-size:clamp(3.4rem,8.5vw,5.8rem); line-height:1.1; margin-bottom:22px; }
+        .hero-desc { color:var(--g); max-width:720px; margin:0 auto 45px; font-size:1.25rem; }
+        .hero-buttons { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-bottom:60px; }
+        .hero-stats { display:flex; justify-content:center; gap:70px; flex-wrap:wrap; }
+        .hero-stat { text-align:center; }
+        .hero-stat span:first-child { font-family:var(--f2); font-size:3rem; color:var(--gold); font-weight:900; display:block; line-height:1; }
+        .hero-stat span:last-child { color:var(--g); font-size:0.9rem; }
+
+        /* Governorates */
+        .section-alt { padding:100px 0; background:var(--bg2); }
+        .section-header { text-align:center; margin-bottom:55px; }
+        .section-title { font-family:var(--f2); font-size:2.6rem; }
+        .section-subtitle { color:var(--g); margin-top:12px; }
+        .filter-bar { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:38px; background:var(--glass); backdrop-filter:blur(20px); padding:16px 22px; border-radius:var(--r); border:1px solid rgba(212,175,55,0.1); }
+        .search-box { flex:1; min-width:220px; position:relative; }
+        .search-box i { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:var(--gold); }
+        .search-box input { width:100%; padding:13px 20px 13px 48px; border-radius:28px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.04); color:var(--w); }
+        .region-buttons { display:flex; gap:6px; flex-wrap:wrap; }
+        .fbtn { padding:10px 22px; border-radius:22px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.03); color:var(--g); cursor:pointer; transition:var(--t); font-size:0.88rem; }
+        .fbtn.active { background:var(--red)!important; border-color:var(--red)!important; color:#fff!important; }
+        .gov-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:22px; }
+        .gov-card { background:var(--glass); backdrop-filter:blur(18px); border-radius:var(--r); overflow:hidden; border:1px solid rgba(212,175,55,0.1); transition:var(--t); cursor:pointer; }
+        .gov-card:hover { transform:translateY(-6px); border-color:var(--gold); box-shadow:var(--shadow); }
+        .gov-img { height:180px; overflow:hidden; background:#0a0a14; display:flex; align-items:center; justify-content:center; position:relative; }
+        .gov-img img { width:100%; height:100%; object-fit:cover; transition:0.6s; }
+        .gov-card:hover .gov-img img { transform:scale(1.06); }
+        .gov-info { padding:14px; }
+        .gov-info h3 { color:var(--w); font-size:1.2rem; }
+        .gov-info p { color:var(--g); font-size:0.9rem; margin-top:4px; }
+
+        /* Map */
+        .map-container { display:flex; gap:24px; flex-wrap:wrap; }
+        .main-map { flex:1; min-width:320px; height:500px; border-radius:var(--r); border:1px solid rgba(212,175,55,0.15); z-index:1; }
+        .map-links-panel { flex:0 0 340px; max-height:500px; overflow-y:auto; background:var(--glass); backdrop-filter:blur(18px); border-radius:var(--r); padding:18px; border:1px solid rgba(212,175,55,0.1); }
+        .map-links-panel h4 { color:var(--gold); margin-bottom:16px; font-size:1.1rem; }
+        .map-links-panel a { display:block; padding:8px 12px; color:var(--w); transition:var(--t); border-radius:8px; margin-bottom:4px; }
+        .map-links-panel a:hover { background:rgba(212,175,55,0.1); color:var(--gold); }
+        .map-links-panel a i { color:var(--red); margin-left:8px; }
+
+        /* Landmarks */
+        .landmarks-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:24px; }
+        .lm-card { background:var(--glass); backdrop-filter:blur(18px); border-radius:var(--r); overflow:hidden; border:1px solid rgba(212,175,55,0.1); transition:var(--t); cursor:pointer; }
+        .lm-card:hover { transform:translateY(-6px); border-color:var(--gold); box-shadow:var(--shadow); }
+        .lm-img { height:200px; overflow:hidden; background:#0a0a14; display:flex; align-items:center; justify-content:center; position:relative; }
+        .lm-img img { width:100%; height:100%; object-fit:cover; transition:0.6s; }
+        .lm-card:hover .lm-img img { transform:scale(1.06); }
+        .lm-fallback { position:absolute; font-size:3rem; color:var(--gold); visibility:hidden; }
+        .lm-img img[style*="display:none"] ~ .lm-fallback { visibility:visible; }
+        .lm-info { padding:14px; }
+        .lm-info h3 { color:var(--w); font-size:1.2rem; }
+        .lm-info p { color:var(--g); font-size:0.9rem; margin-top:4px; }
+
+        /* Chat */
+        .chat-container { max-width:700px; margin:0 auto; background:var(--glass); backdrop-filter:blur(18px); border-radius:var(--r); border:1px solid rgba(212,175,55,0.1); padding:22px; }
+        .chat-messages { height:320px; overflow-y:auto; margin-bottom:16px; padding:8px; display:flex; flex-direction:column; gap:10px; }
+        .bot-msg, .user-msg { padding:10px 16px; border-radius:16px; font-size:0.95rem; max-width:85%; }
+        .bot-msg { background:rgba(212,175,55,0.08); align-self:flex-start; display:flex; align-items:center; gap:8px; }
+        .user-msg { background:var(--red); color:#fff; align-self:flex-end; }
+        .chat-input-area { display:flex; gap:10px; }
+        .chat-input-area input { flex:1; padding:13px 16px; border-radius:28px; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.04); color:var(--w); }
+
+        /* Facts */
+        .facts-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:24px; }
+        .fact-card { background:var(--glass); backdrop-filter:blur(18px); border-radius:var(--r); padding:20px; border:1px solid rgba(212,175,55,0.1); text-align:center; transition:var(--t); }
+        .fact-card:hover { border-color:var(--gold); }
+        .fact-card i { font-size:1.8rem; margin-bottom:10px; }
+        .fact-card p { color:var(--g); }
+
+        /* Contact */
+        .contact-content { max-width:600px; margin:0 auto; text-align:center; }
+        .contact-content p { color:var(--g); margin-bottom:30px; }
+        .contact-links { display:flex; flex-direction:column; gap:20px; align-items:center; }
+
+        /* Modals */
+        .modal { display:none; position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,0.88); align-items:center; justify-content:center; padding:20px; }
+        .modal.active { display:flex; }
+        .modal-content { background:var(--bg); border:1px solid var(--gold); border-radius:var(--r2); padding:28px; max-width:720px; width:100%; max-height:86vh; overflow-y:auto; position:relative; }
+        .booking-modal-content { max-width:480px; }
+        .modal-close { position:absolute; top:12px; left:12px; background:var(--red); color:#fff; width:34px; height:34px; border-radius:50%; border:none; cursor:pointer; font-size:1rem; display:flex; align-items:center; justify-content:center; }
+        .modal-header { display:flex; gap:20px; flex-wrap:wrap; margin-bottom:20px; }
+        .modal-img { width:140px; height:140px; border-radius:var(--r); object-fit:cover; border:2px solid var(--gold); flex-shrink:0; }
+        .modal-info h2 { color:var(--gold); font-size:1.8rem; }
+        .modal-info p { color:var(--g); margin:5px 0; }
+        .text-gold { color:var(--gold2)!important; font-size:0.9rem; }
+        .modal-map-title { color:var(--gold); margin:15px 0 10px; }
+        .modal-map { height:300px; border-radius:var(--r); border:1px solid rgba(255,255,255,0.1); }
+        .text-center { text-align:center; }
+        #bookingForm { display:flex; flex-direction:column; gap:14px; margin-top:22px; }
+        #bookingForm input, #bookingForm select { padding:13px 16px; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.04); border-radius:12px; color:var(--w); font-size:0.95rem; }
+        footer { text-align:center; padding:30px 0; border-top:1px solid rgba(212,175,55,0.1); color:var(--g); }
+        @media(max-width:768px) {
+            .nav-menu { display:none!important; position:fixed; top:60px; right:0; width:100%; background:rgba(0,0,0,0.96); flex-direction:column; padding:20px; gap:10px; z-index:998; }
+            .nav-menu.show { display:flex!important; }
+            .menu-toggle { display:block!important; }
+            .hero-stats { gap:30px; }
+            .map-container { flex-direction:column; }
+            .map-links-panel { flex:0 0 auto; }
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة التحميل -->
+    <div id="preloader">
+        <div class="preloader-content">
+            <div class="loader-spinner">
+                <div class="spinner-ring ring1"></div>
+                <div class="spinner-ring ring2"></div>
+                <div class="spinner-ring ring3"></div>
+                <div class="spinner-img">
+                    <img src="https://media-cdn.tripadvisor.com/media/photo-s/11/61/88/d6/cairo-egypt.jpg" alt="الأهرامات">
+                </div>
+            </div>
+            <div class="gold-text loader-title">عظمة وجلال مصر</div>
+            <div class="loader-subtitle">MAJESTY & GLORY OF EGYPT</div>
+            <div class="loader-bar">
+                <div id="fillBar" class="loader-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الهيدر -->
+    <header id="header">
+        <div class="container header-inner">
+            <a href="#home" class="logo-link">
+                <div class="logo-img">
+                    <img src="https://media-cdn.tripadvisor.com/media/photo-s/11/61/88/d6/cairo-egypt.jpg" alt="الأهرامات">
+                </div>
+                <span class="gold-text logo-text">عظمة وجلال مصر</span>
+            </a>
+            <ul id="navMenu" class="nav-menu">
+                <li><a href="#home" class="nav-link active"><i class="fas fa-home-alt"></i> الرئيسية</a></li>
+                <li><a href="#governorates" class="nav-link"><i class="fas fa-map-marked-alt"></i> المحافظات</a></li>
+                <li><a href="#map-section" class="nav-link"><i class="fas fa-globe-africa"></i> الخريطة</a></li>
+                <li><a href="#landmarks" class="nav-link"><i class="fas fa-monument"></i> المعالم</a></li>
+                <li><a href="#chat" class="nav-link"><i class="fas fa-robot"></i> الذكاء</a></li>
+                <li><a href="#facts" class="nav-link"><i class="fas fa-lightbulb"></i> حقائق</a></li>
+                <li><a href="#contact" class="nav-link"><i class="fas fa-envelope"></i> تواصل</a></li>
+            </ul>
+            <button id="menuBtn" class="menu-toggle"><i class="fas fa-bars"></i></button>
+        </div>
+        <button onclick="toggleTheme()" class="theme-btn" title="تغيير المظهر"><i class="fas fa-moon"></i></button>
+    </header>
+    <main>
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="hero-content container">
+            <div data-aos="fade-down" class="hero-badge">
+                <i class="fas fa-star pulse-star"></i> المنصة الرسمية لاستكشاف مصر
+            </div>
+            <h1 data-aos="fade-up" data-aos-delay="200">اكتشف <span class="gold-text">عظمة وجلال</span> مصر</h1>
+            <p data-aos="fade-up" data-aos-delay="400" class="hero-desc">27 محافظة فريدة • 7000 عام حضارة • خرائط داخلية • ذكاء اصطناعي يفهم كل سؤال</p>
+            <div data-aos="fade-up" data-aos-delay="600" class="hero-buttons">
+                <a href="#governorates" class="btn btn-gold"><i class="fas fa-arrow-down"></i> استكشف المحافظات</a>
+                <a href="#chat" class="btn btn-outline"><i class="fas fa-robot"></i> اسأل الذكاء الاصطناعي</a>
+            </div>
+            <div data-aos="fade-up" data-aos-delay="800" class="hero-stats">
+                <div class="hero-stat"><span class="counter" data-target="27">0</span><span>محافظة</span></div>
+                <div class="hero-stat"><span class="counter" data-target="7000">0</span><span>عام حضارة</span></div>
+                <div class="hero-stat"><span class="counter" data-target="1000">0</span><span>موقع أثري</span></div>
+                <div class="hero-stat"><span class="counter" data-target="107">0</span><span>مليون نسمة</span></div>
+            </div>
+        </div>
+    </section>
+    <!-- محافظات مصر -->
+<section id="governorates" class="section-alt">
+    <div class="container">
+        <div data-aos="fade-up" class="section-header">
+            <h2 class="section-title"><i class="fas fa-map-marked-alt gold-text"></i> محافظات مصر الـ 27</h2>
+            <p class="section-subtitle">اضغط على أي محافظة لعرض تفاصيلها الكاملة + خريطتها الداخلية</p>
+        </div>
+        <div data-aos="fade-up" class="filter-bar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="govSearch" placeholder="ابحث عن محافظة...">
+            </div>
+            <div class="region-buttons">
+                <button class="fbtn active" data-region="all">الكل</button>
+                <button class="fbtn" data-region="وجه بحري">وجه بحري</button>
+                <button class="fbtn" data-region="صعيد">صعيد</button>
+                <button class="fbtn" data-region="ساحلية">ساحلية</button>
+                <button class="fbtn" data-region="حدودية">حدودية</button>
+            </div>
+        </div>
+        <div id="govGrid" class="gov-grid"></div>
+    </div>
+</section>
+<!-- الخريطة التفاعلية -->
+<section id="map-section">
+    <div class="container">
+        <div data-aos="fade-up" class="section-header">
+            <h2 class="section-title"><i class="fas fa-globe-africa gold-text"></i> الخريطة التفاعلية</h2>
+            <p class="section-subtitle">خريطة حية لجميع المحافظات مع روابط مباشرة لخرائط جوجل</p>
+        </div>
+        <div data-aos="fade-up" class="map-container">
+            <div id="leafletMap" class="main-map"></div>
+            <div class="map-links-panel">
+                <h4>📍 جميع المحافظات (27)</h4>
+                <div id="mapLinksList"></div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- المعالم الخالدة -->
+<section id="landmarks" class="section-alt">
+    <div class="container">
+        <div data-aos="fade-up" class="section-header">
+            <h2 class="section-title"><i class="fas fa-monument gold-text"></i> المعالم الخالدة</h2>
+            <p class="section-subtitle">أشهر المعالم الأثرية والتاريخية في مصر</p>
+        </div>
+        <div data-aos="fade-up" class="landmarks-grid" id="landmarksGrid"></div>
+    </div>
+</section>
+    <!-- الذكاء الاصطناعي -->
+    <section id="chat" class="section-alt">
+        <div class="container">
+            <div data-aos="fade-up" class="section-header">
+                <h2 class="section-title"><i class="fas fa-robot gold-text"></i> الذكاء الاصطناعي المصري</h2>
+                <p class="section-subtitle">اسأل أي سؤال عن مصر، تاريخها، محافظاتها، معالمها</p>
+            </div>
+            <div data-aos="fade-up" class="chat-container">
+                <div id="chatMessages" class="chat-messages">
+                    <div class="bot-msg"><i class="fas fa-robot"></i> أهلًا بك! أنا ذكاء مصر الاصطناعي. اسألني عن أي محافظة، تاريخ، أكلات، أو نصائح سياحية.</div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="اسأل عن مصر..." autocomplete="off">
+                    <button id="sendChatBtn" class="btn btn-gold"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- حقائق مدهشة -->
+    <section id="facts">
+        <div class="container">
+            <div data-aos="fade-up" class="section-header">
+                <h2 class="section-title"><i class="fas fa-lightbulb gold-text"></i> حقائق مدهشة</h2>
+            </div>
+            <div data-aos="fade-up" class="facts-grid" id="factsContainer"></div>
+        </div>
+    </section>
+
+    <!-- تواصل معنا -->
+    <section id="contact" class="section-alt">
+        <div class="container">
+            <div data-aos="fade-up" class="section-header">
+                <h2 class="section-title"><i class="fas fa-envelope gold-text"></i> تواصل معنا</h2>
+            </div>
+            <div data-aos="fade-up" class="contact-content">
+                <p>للاستفسارات العامة فقط. للحجز، استخدم نموذج الحجز داخل كل محافظة.</p>
+                <div class="contact-links">
+                    <a href="tel:01507938088" class="btn btn-red"><i class="fas fa-phone"></i> 015 07938088</a>
+                    <a href="mailto:mariam2009m44@gmail.com" class="btn btn-outline"><i class="fas fa-envelope"></i> mariam2009m44@gmail.com</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<!-- نافذة تفاصيل المحافظة -->
+<div id="govModal" class="modal">
+    <div class="modal-content">
+        <button onclick="closeGovModal()" class="modal-close"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <img id="modalImg" src="" alt="صورة المحافظة" class="modal-img">
+            <div class="modal-info">
+                <h2 id="modalName" class="gold-text"></h2>
+                <p id="modalDesc"></p>
+                <p id="modalCities" class="text-gold"></p>
+                <p id="modalLandmarks"></p>
+                <a id="modalMapLink" href="#" target="_blank" class="btn btn-red btn-sm"><i class="fas fa-map-marker-alt"></i> فتح في خرائط جوجل</a>
+            </div>
+        </div>
+        <h4 class="modal-map-title">📍 الخريطة الداخلية</h4>
+        <div id="modalMap" class="modal-map"></div>
+        <button class="btn btn-gold btn-full" onclick="openBookingForm()"><i class="fas fa-ticket-alt"></i> احجز رحلتك الآن</button>
+    </div>
+</div>
+
+<!-- نافذة الحجز -->
+<div id="bookingModal" class="modal">
+    <div class="modal-content booking-modal-content">
+        <button onclick="closeBookingModal()" class="modal-close"><i class="fas fa-times"></i></button>
+        <h2 class="gold-text text-center">حجز رحلة إلى <span id="bookingGovName"></span></h2>
+        <form id="bookingForm" action="https://formsubmit.co/mariam2009m44@gmail.com" method="POST">
+            <input type="hidden" name="_captcha" value="false">
+            <input type="hidden" name="_next" value="https://yourwebsite.com/thanks.html">
+            <input type="text" name="الاسم" placeholder="الاسم الكامل" required>
+            <input type="email" name="البريد" placeholder="البريد الإلكتروني" required>
+            <input type="date" name="التاريخ" required>
+            <select name="نوع الجولة">
+                <option>جولة ثقافية</option>
+                <option>شاطئية واسترخاء</option>
+                <option>غوص ورياضات مائية</option>
+                <option>سفاري صحراوي</option>
+            </select>
+            <button type="submit" class="btn btn-gold btn-full">تأكيد الحجز <i class="fas fa-check"></i></button>
+        </form>
+    </div>
+</div>
+<!-- الفوتر -->
+<footer>
+    <p>© 2026 عظمة وجلال مصر • جميع الحقوق محفوظة</p>
+</footer>
+
+<!-- المكتبات الخارجية -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // ========== بيانات المحافظات ==========
+    const governoratesData = [
+        { id:1, name:"القاهرة", region:"وجه بحري", desc:"العاصمة النابضة، أكبر مدينة عربية وأفريقية.", cities:"القاهرة – مصر الجديدة – المعادي – حلوان", landmarks:"الأزهر – القلعة – خان الخليلي", lat:30.0444, lng:31.2357, gmap:"https://goo.gl/maps/abc1", img:"https://media-cdn.tripadvisor.com/media/photo-s/11/61/88/d6/cairo-egypt.jpg" },
+        { id:2, name:"الجيزة", region:"وجه بحري", desc:"أرض الأهرامات الخالدة وأبو الهول.", cities:"الجيزة – الهرم – الشيخ زايد", landmarks:"الأهرامات – أبو الهول – المتحف الكبير", lat:29.9870, lng:31.2118, gmap:"https://goo.gl/maps/abc2", img:"https://cdn.alweb.com/thumbs/egyptencyclopedia/article/fit710x532/%D9%85%D8%AD%D8%A7%D9%81%D8%B8%D8%A9-%D8%A7%D9%84%D8%AC%D9%8A%D8%B2%D8%A9-%D9%83%D9%84-%D9%85%D8%A7-%D9%8A%D9%87%D9%85%D9%83.jpg" },
+        { id:3, name:"الإسكندرية", region:"ساحلية", desc:"عروس البحر المتوسط، عاصمة الثقافة.", cities:"الإسكندرية – برج العرب", landmarks:"قلعة قايتباي – مكتبة الإسكندرية", lat:31.2001, lng:29.9187, gmap:"https://goo.gl/maps/abc3", img:"https://cdn.alweb.com/thumbs/egyptencyclopedia/article/fit710x532/%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D9%86%D8%AF%D8%B1%D9%8A%D8%A9-%D9%85%D9%88%D9%82%D8%B9%D9%87%D8%A7-%D8%A3%D9%87%D9%85%D9%8A%D8%AA%D9%87%D8%A7-%D9%88%D8%A3%D9%83%D8%AB%D8%B1.jpg" },
+        { id:4, name:"كفر الشيخ", region:"وجه بحري", desc:"مدينة دسوق وبرج البرلس.", cities:"كفر الشيخ – دسوق – البرلس", landmarks:"مسجد إبراهيم الدسوقي – بحيرة البرلس", lat:31.1068, lng:30.9414, gmap:"https://goo.gl/maps/abc4", img:"https://modo3.com/thumbs/fit630x300/41716/1438254725/%D8%A3%D9%8A%D9%86_%D8%AA%D9%82%D8%B9_%D9%83%D9%81%D8%B1_%D8%A7%D9%84%D8%B4%D9%8A%D8%AE.jpg" },
+        { id:5, name:"البحيرة", region:"وجه بحري", desc:"محافظة دمنهور ووادي النطرون.", cities:"دمنهور – وادي النطرون – رشيد", landmarks:"دير الأنبا بيشوي – رشيد", lat:30.9667, lng:30.2333, gmap:"https://goo.gl/maps/abc5", img:"https://media.elbalad.news/2024/10/large/304/3/654.jpg" },
+        { id:6, name:"الشرقية", region:"وجه بحري", desc:"قلب الدلتا، الزقازيق العريقة.", cities:"الزقازيق – بلبيس – منيا القمح", landmarks:"جامعة الزقازيق – مسجد الصالح", lat:30.5833, lng:31.5, gmap:"https://goo.gl/maps/abc6", img:"https://sharkiatoday.com/wp-content/uploads/2015/09/557bd705-01ef-4705-ada3-bf798ba6d6d6.jpg" },
+        { id:7, name:"الغربية", region:"وجه بحري", desc:"طنطا مدينة البدوي والمحلة الكبرى.", cities:"طنطا – المحلة الكبرى", landmarks:"مسجد السيد البدوي – كنيسة مارجرجس", lat:30.7833, lng:31.0, gmap:"https://goo.gl/maps/abc7", img:"https://photos.wikimapia.org/p/00/01/37/89/94_big.jpg" },
+        { id:8, name:"المنوفية", region:"وجه بحري", desc:"شبين الكوم ومدينة السادات.", cities:"شبين الكوم – السادات – الباجور", landmarks:"قصر الملك فاروق – ضريح دنشواي", lat:30.5167, lng:30.9833, gmap:"https://goo.gl/maps/abc8", img:"https://upload.wikimedia.org/wikipedia/commons/c/ca/Menouf2019-01.jpg" },
+        { id:9, name:"القليوبية", region:"وجه بحري", desc:"بنها وقليوب وقناطر الخيرية.", cities:"بنها – قليوب – الخانكة", landmarks:"قناطر محمد علي – حديقة القناطر", lat:30.3, lng:31.2, gmap:"https://goo.gl/maps/abc9", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSocNlozEGvvPYaCz8gCRzm-QL5kcsgNdF99L08LvJF2iXMtCtlru6nLlWS&s=10" },
+        { id:10, name:"الدقهلية", region:"وجه بحري", desc:"المنصورة جوهرة الدلتا.", cities:"المنصورة – ميت غمر – أجا", landmarks:"دار ابن لقمان – نهر النيل", lat:31.05, lng:31.3833, gmap:"https://goo.gl/maps/abc10", img:"https://www.mobtada.com/resize?src=uploads/images/2024/04/17134114800.PNG&w=750&h=450&zc=0&q=70" },
+        { id:11, name:"دمياط", region:"ساحلية", desc:"مدينة الأثاث ورأس البر الساحرة.", cities:"دمياط – رأس البر – كفر سعد", landmarks:"منطقة رأس البر – ملتقى النيل", lat:31.4167, lng:31.8167, gmap:"https://goo.gl/maps/abc11", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcIOp-57p4KAjgSmJzgXp-5O1kHE7cfenzzsKyOe4yuTlwAzzgm7TS98Qm&s=10" },
+        { id:12, name:"بورسعيد", region:"ساحلية", desc:"المدينة الباسلة مدخل قناة السويس.", cities:"بورسعيد – بورفؤاد", landmarks:"مبنى هيئة قناة السويس – تمثال ديليسبس", lat:31.25, lng:32.2833, gmap:"https://goo.gl/maps/abc12", img:"https://cdn.alweb.com/thumbs/egyptencyclopedia/article/fit710x532/%D9%85%D8%B9%D9%84%D9%88%D9%85%D8%A7%D8%AA-%D8%B9%D9%86-%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D8%A8%D9%88%D8%B1%D8%B3%D8%B9%D9%8A%D8%AF.jpg" },
+        { id:13, name:"الإسماعيلية", region:"ساحلية", desc:"مدينة الجمال وبحيرة التمساح.", cities:"الإسماعيلية – فايد – القنطرة", landmarks:"بحيرة التمساح – متحف ديموبتر", lat:30.5833, lng:32.2667, gmap:"https://goo.gl/maps/abc13", img:"https://img.youm7.com/ArticleImgs/2019/7/10/177793-16--%D8%A3%D9%85%D8%A7%D9%83%D9%86-%D9%8A%D9%85%D9%83%D9%86-%D8%B2%D9%8A%D8%A7%D8%B1%D8%AA%D9%87%D8%A7-%D8%A8%D8%A7%D9%84%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84%D9%8A%D8%A9.JPG" },
+        { id:14, name:"السويس", region:"ساحلية", desc:"حارسة القناة وعروس البحر الأحمر.", cities:"السويس – الأدبية – عيون موسى", landmarks:"نصب الشهيد – عيون موسى", lat:29.9667, lng:32.55, gmap:"https://goo.gl/maps/abc14", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUNJQSy8wZQMXiR10sL6WHGEPbX6UhvF2gt8sfY_NV1zb9_MKLGOH5H3s&s=10" },
+        { id:15, name:"شمال سيناء", region:"حدودية", desc:"أرض الفيروز، العريش وبئر العبد.", cities:"العريش – بئر العبد – الشيخ زويد", landmarks:"قلعة العريش – شاطئ العريش", lat:31.0667, lng:33.8, gmap:"https://goo.gl/maps/abc15", img:"https://www.shorouknews.com/uploadedimages/Other/original/shmal%20senia.jpg" },
+        { id:16, name:"جنوب سيناء", region:"حدودية", desc:"أرض الجمال والغوص، شرم الشيخ.", cities:"شرم الشيخ – دهب – نويبع", landmarks:"سانت كاترين – محمية رأس محمد", lat:28.5, lng:34.0, gmap:"https://goo.gl/maps/abc16", img:"https://gate.ahram.org.eg/Media/News/2024/11/12/2024-638669743464342019-434.jpeg" },
+        { id:17, name:"مطروح", region:"ساحلية", desc:"شواطئ الساحل الشمالي الساحر.", cities:"مرسى مطروح – الضبعة – سيدي براني", landmarks:"شاطئ عجيبة – العلمين", lat:31.35, lng:27.2333, gmap:"https://goo.gl/maps/abc17", img:"https://img.youm7.com/large/20260309021706176_191.jpg" },
+        { id:18, name:"البحر الأحمر", region:"ساحلية", desc:"الغردقة ومرسى علم وكنوز البحر.", cities:"الغردقة – مرسى علم – القصير", landmarks:"الجونة – محمية الجزر", lat:25.5, lng:33.5, gmap:"https://goo.gl/maps/abc18", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThJPB_AxDkCnx7bz3A1zQQj8HFxGFdbbX12qiyhew_PGZ7dMYPAFqW8g&s=10" },
+        { id:19, name:"الفيوم", region:"صعيد", desc:"مصر الصغرى، واحة الطبيعة.", cities:"الفيوم – سنورس – طامية", landmarks:"وادي الحيتان – بحيرة قارون", lat:29.3, lng:30.85, gmap:"https://goo.gl/maps/abc19", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOUAIb9ujYGWmKLMB90-UJv2sjkLPcbi8U1V0SDXVWEnP4b-R0KKRKoaSq&s=10" },
+        { id:20, name:"بني سويف", region:"صعيد", desc:"بوابة الصعيد بالصناعة والتعليم.", cities:"بني سويف – الواسطى – ناصر", landmarks:"متحف بني سويف – هرم ميدوم", lat:29.05, lng:31.1, gmap:"https://goo.gl/maps/abc20", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2tTUsgRjIeBvcbH7SShbIVXu2uRnyyD6VzEWhLjZfNPL15p-0rMQhSU8&s=10" },
+        { id:21, name:"المنيا", region:"صعيد", desc:"عروس الصعيد وآثار تل العمارنة.", cities:"المنيا – ملوي – بني مزار", landmarks:"منطقة بني حسن – تل العمارنة", lat:28.0833, lng:30.75, gmap:"https://goo.gl/maps/abc21", img:"https://img.youm7.com/ArticleImgs/2020/7/27/46499-1.jpg" },
+        { id:22, name:"أسيوط", region:"صعيد", desc:"عاصمة الصعيد التجارية.", cities:"أسيوط – ديروط – القوصية", landmarks:"دير العذراء – قنطرة المجذوب", lat:27.1833, lng:31.1667, gmap:"https://goo.gl/maps/abc22", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrgl8fb0aLt7Tw9Zfcm5AzGrSiXHy0FDxUmoIhhYXMAv9qbFz4UmxYm2I&s=10" },
+        { id:23, name:"سوهاج", region:"صعيد", desc:"مدينة التاريخ والقباب البيضاء.", cities:"سوهاج – أخميم – جرجا", landmarks:"المتحف القومي – الدير الأحمر", lat:26.55, lng:31.7, gmap:"https://goo.gl/maps/abc23", img:"https://media.gemini.media/img/large/2018/8/12/2018_8_12_3_27_21_665.jpg" },
+        { id:24, name:"قنا", region:"صعيد", desc:"معبد دندرة وقنا وحلايب.", cities:"قنا – نجع حمادي – دشنا", landmarks:"معبد دندرة – جزيرة النباتات", lat:26.15, lng:32.7, gmap:"https://goo.gl/maps/abc24", img:"https://media.osoulmisrmagazine.com/2024/9/large/5/3/824.jpg" },
+        { id:25, name:"الأقصر", region:"صعيد", desc:"أكبر متحف مفتوح في العالم.", cities:"الأقصر – أرمنت – إسنا", landmarks:"وادي الملوك – معبد الكرنك", lat:25.6833, lng:32.65, gmap:"https://goo.gl/maps/abc25", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRHrrlNM6nSWeVNYw-XHmXYsrYoBug8dmQXU-rqqDpvn0zXLZEBbZ1I1O72&s=10" },
+        { id:26, name:"أسوان", region:"صعيد", desc:"لؤلؤة النيل، بلاد الذهب والنوبة.", cities:"أسوان – كوم أمبو – إدفو", landmarks:"السد العالي – جزيرة فيلة", lat:24.0889, lng:32.8998, gmap:"https://goo.gl/maps/abc26", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTOnFFC09eH59qKevBObMw31kzJk7_68IsVE066-gYFqdxnkjwSD_j0t6jG&s=10" },
+        { id:27, name:"الوادي الجديد", region:"حدودية", desc:"الخارجة والداخلة والفرافرة.", cities:"الخارجة – الداخلة – الفرافرة", landmarks:"متحف الوادي الجديد – جبل الطير", lat:25.5, lng:29.0, gmap:"https://goo.gl/maps/abc27", img:"https://aqarfeed.com/wp-content/uploads/2022/09/%D9%85%D8%AD%D8%A7%D9%81%D8%B8%D8%A9-%D8%A7%D9%84%D9%88%D8%A7%D8%AF%D9%8A-%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF.jpg" }
+    ];
+
+    // ========== المتغيرات العامة ==========
+    let currentGov = null;
+    let leafletMap, modalLeafletMap;
+
+    // ========== التحميل الأولي ==========
+    window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => { document.getElementById('preloader').classList.add('hide'); }, 800);
+        AOS.init();
+        renderGovernorates();
+        renderLandmarks();
+        initMap();
+        initFacts();
+        
+        document.getElementById('govSearch').addEventListener('input', (e) => filterGovs(e.target.value));
+        document.querySelectorAll('.fbtn').forEach(btn => btn.addEventListener('click', (e) => {
+            document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            filterGovs(document.getElementById('govSearch').value);
+        }));
+        
+        document.getElementById('menuBtn').addEventListener('click', () => {
+            document.getElementById('navMenu').classList.toggle('show');
+        });
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => { document.getElementById('navMenu').classList.remove('show'); });
+        });
+        
+        document.getElementById('sendChatBtn').addEventListener('click', sendChat);
+        document.getElementById('chatInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') sendChat(); });
+    });
+        // ========== عرض المحافظات ==========
+    function renderGovernorates() {
+        const grid = document.getElementById('govGrid');
+        grid.innerHTML = governoratesData.map(g => `
+            <div class="gov-card" data-region="${g.region}" data-name="${g.name}" onclick="openGovModalById(${g.id})">
+                <div class="gov-img"><img src="${g.img}" alt="${g.name}" onerror="this.style.display='none'"><div class="lm-fallback"><i class="fas fa-map-pin"></i></div></div>
+                <div class="gov-info"><h3>${g.name}</h3><p>${g.desc}</p></div>
+            </div>
+        `).join('');
+    }
+
+    function filterGovs(term) {
+        const region = document.querySelector('.fbtn.active')?.dataset.region || 'all';
+        document.querySelectorAll('#govGrid .gov-card').forEach(card => {
+            const matchRegion = region === 'all' || card.dataset.region === region;
+            const matchName = card.dataset.name.includes(term);
+            card.style.display = matchRegion && (term === '' || matchName) ? '' : 'none';
+        });
+    }
+
+    // ========== المودالات ==========
+    function openGovModalById(id) {
+        const gov = governoratesData.find(g => g.id === id);
+        if(!gov) return;
+        currentGov = gov;
+        document.getElementById('modalName').textContent = gov.name;
+        document.getElementById('modalDesc').textContent = gov.desc;
+        document.getElementById('modalCities').textContent = '🏙️ المدن: ' + gov.cities;
+        document.getElementById('modalLandmarks').textContent = '🏛️ المعالم: ' + gov.landmarks;
+        document.getElementById('modalImg').src = gov.img;
+        document.getElementById('modalImg').onerror = function() { this.style.display='none'; };
+        document.getElementById('modalMapLink').href = gov.gmap;
+        document.getElementById('bookingGovName').textContent = gov.name;
+        document.getElementById('govModal').classList.add('active');
+        
+        setTimeout(() => {
+            if(modalLeafletMap) modalLeafletMap.remove();
+            const mapEl = document.getElementById('modalMap');
+            modalLeafletMap = L.map(mapEl).setView([gov.lat, gov.lng], 10);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(modalLeafletMap);
+            L.marker([gov.lat, gov.lng]).addTo(modalLeafletMap).bindPopup(`<b>${gov.name}</b><br>${gov.desc}`).openPopup();
+            setTimeout(() => modalLeafletMap.invalidateSize(), 100);
+        }, 150);
+    }
+
+    function closeGovModal() {
+        document.getElementById('govModal').classList.remove('active');
+        if(modalLeafletMap) { modalLeafletMap.remove(); modalLeafletMap = null; }
+    }
+
+    function openBookingForm() { document.getElementById('bookingModal').classList.add('active'); }
+    function closeBookingModal() { document.getElementById('bookingModal').classList.remove('active'); }
+
+    window.onclick = function(event) {
+        if (event.target === document.getElementById('govModal')) closeGovModal();
+        if (event.target === document.getElementById('bookingModal')) closeBookingModal();
+    }
+
+    // ========== المعالم ==========
+    function renderLandmarks() {
+        const landmarks = [
+            { img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRwDrOTIfpHWGlLKfGekKz3MVZp7ixxgMJepQTieh3DJc2G7469QQ8XdAxt&s=10", title:"المتحف المصري الكبير", desc:"أضخم متحف في العالم مخصص لحضارة واحدة." },
+            { img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/The_Nile_River_at_Cairo.jpg/330px-The_Nile_River_at_Cairo.jpg", title:"نهر النيل", desc:"أطول نهر في العالم وشريان الحياة." },
+            { img:"https://img.youm7.com/large/s5200930123956.jpg", title:"الكتابة الهيروغليفية", desc:"أقدم نظام كتابة في التاريخ." },
+            { img:"https://www.cairo24.com/UploadCache/libfiles/5/5/600x338o/274.jpg", title:"العاصمة الإدارية الجديدة", desc:"نهضة مصر الحديثة ومركزها الاستراتيجي." },
+            { img:"https://img.youm7.com/ArticleImgs/2018/9/5/62062-1-(16).jpg", title:"مصر", desc:"أم الدنيا وحضارة 7000 عام." }
+        ];
+        document.getElementById('landmarksGrid').innerHTML = landmarks.map(l => `
+            <div class="lm-card">
+                <div class="lm-img"><img src="${l.img}" alt="${l.title}" onerror="this.style.display='none'"><div class="lm-fallback"><i class="fas fa-landmark"></i></div></div>
+                <div class="lm-info"><h3>${l.title}</h3><p>${l.desc}</p></div>
+            </div>
+        `).join('');
+    }
+
+    // ========== الخريطة الرئيسية ==========
+    function initMap() {
+        leafletMap = L.map('leafletMap').setView([26.8, 30.8], 6);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(leafletMap);
+        const linksContainer = document.getElementById('mapLinksList');
+        governoratesData.forEach(g => {
+            L.marker([g.lat, g.lng]).addTo(leafletMap).bindPopup(`<b>${g.name}</b><br><a href="${g.gmap}" target="_blank">افتح في خرائط جوجل</a>`);
+            const link = document.createElement('a');
+            link.href = g.gmap;
+            link.target = '_blank';
+            link.innerHTML = `<i class="fas fa-map-marker-alt" style="color:var(--red)"></i> ${g.name}`;
+            linksContainer.appendChild(link);
+        });
+    }
+
+    // ========== الحقائق ==========
+    function initFacts() {
+        const facts = [
+            "مصر لديها أقدم دستور مكتوب في التاريخ.",
+            "الأهرامات كانت أطول مبنى في العالم لمدة 3800 سنة.",
+            "نهر النيل هو أطول نهر في العالم.",
+            "المتحف المصري الكبير سيضم أكثر من 100 ألف قطعة أثرية.",
+            "مدينة الأقصر تضم ثلث آثار العالم."
+        ];
+        document.getElementById('factsContainer').innerHTML = facts.map(f => `<div class="fact-card"><i class="fas fa-star gold-text"></i><p>${f}</p></div>`).join('');
+    }
+
+    // ========== الذكاء الاصطناعي ==========
+    function sendChat() {
+        const input = document.getElementById('chatInput');
+        const msg = input.value.trim();
+        if(!msg) return;
+        const chatBox = document.getElementById('chatMessages');
+        chatBox.innerHTML += `<div class="user-msg">${msg}</div>`;
+        input.value = '';
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        setTimeout(() => {
+            let reply = getAIResponse(msg);
+            chatBox.innerHTML += `<div class="bot-msg"><i class="fas fa-robot"></i> ${reply}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }, 600);
+    }
+
+    function getAIResponse(q) {
+        const question = q.toLowerCase();
+        for(let gov of governoratesData) {
+            if(question.includes(gov.name)) {
+                return `محافظة ${gov.name}: ${gov.desc} المدن الرئيسية: ${gov.cities}. المعالم البارزة: ${gov.landmarks}.`;
+            }
+        }
+        if(question.includes('عاصمة') || question.includes('القاهرة')) return 'القاهرة هي عاصمة مصر وأكبر مدينة في العالم العربي، تلقب بالمدينة التي لا تنام، وفيها خان الخليلي والقلعة والأزهر.';
+        if(question.includes('أهرام') || question.includes('هرم')) return 'أهرامات الجيزة من عجائب الدنيا السبع، بناها الفراعنة خوفو وخفرع ومنقرع، وتقع في محافظة الجيزة.';
+        if(question.includes('نيل') || question.includes('نهر')) return 'نهر النيل يمر عبر 11 محافظة مصرية، وهو أطول نهر في العالم، شريان الحياة والزراعة في مصر.';
+        if(question.includes('أكل') || question.includes('طعام') || question.includes('مطبخ')) return 'المطبخ المصري غني: كشري، فول وطعمية، ملوخية، محشي، فتة، وكباب.';
+        if(question.includes('سياحة') || question.includes('زيارة') || question.includes('سفر')) return 'أهم الوجهات: الأقصر وأسوان (الآثار الفرعونية)، شرم الشيخ والغردقة (البحر الأحمر)، الإسكندرية (عروس المتوسط).';
+        if(question.includes('محافظة') || question.includes('محافظات')) return 'مصر 27 محافظة: 10 في وجه بحري، 10 في الصعيد، 7 ساحلية وحدودية. استخدم خريطتنا التفاعلية.';
+        if(question.includes('تاريخ') || question.includes('حضارة') || question.includes('فرعوني')) return 'تاريخ مصر يمتد 7000 سنة: العصر الفرعوني ثم اليوناني والروماني والإسلامي حتى الحديث، وهي مهد الحضارات.';
+        if(question.includes('علم') || question.includes('اقتصاد') || question.includes('صناعة')) return 'مصر تمتلك قناة السويس، وتقوم ببناء العاصمة الإدارية الجديدة، وتستثمر في الطاقة المتجددة والزراعة.';
+        return 'شكراً لسؤالك! يمكنني مساعدتك في معلومات عن المحافظات، التاريخ، المعالم، المطبخ المصري أو نصائح السياحة. جرب أن تسأل مثلاً: "ما هي عاصمة مصر؟" أو "أهم المعالم السياحية".';
+    }
+
+    // ========== تغيير الثيم ==========
+    function toggleTheme() {
+        const html = document.documentElement;
+        const theme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', theme);
+        document.querySelector('.theme-btn i').className = theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+    }
+
+    // ========== العدادات التصاعدية ==========
+    setTimeout(() => {
+        document.querySelectorAll('.counter').forEach(counter => {
+            const target = +counter.getAttribute('data-target');
+            let count = 0;
+            const increment = target / 80;
+            const update = () => {
+                if(count < target) { count += increment; counter.textContent = Math.ceil(count); requestAnimationFrame(update); }
+                else counter.textContent = target;
+            };
+            update();
+        });
+    }, 1500);
+</script>
+</body>
+</html>
+    
